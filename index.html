@@ -435,6 +435,7 @@
   .dialog-danger { color: var(--danger); font-weight: 600; }
   .dialog-btns { display: flex; gap: 10px; }
   .dialog-btns button { flex: 1; width: auto; margin: 0; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; font-family: inherit; }
+  .dialog-btns button:disabled { opacity: 0.35; cursor: default; }
   .btn-cancel { background: var(--bg); color: var(--text-sub); }
   .btn-confirm-danger { background: var(--danger); color: white; }
 
@@ -605,6 +606,14 @@
         <div class="setting-title">已登入</div>
         <div class="setting-desc" id="user-email-display">—</div>
       </div>
+    </div>
+    <div class="setting-row" onclick="confirmDeleteAll()" style="color:var(--danger);">
+      <i class="ic" data-ic="trash"></i>
+      <div class="setting-text">
+        <div class="setting-title" style="color:inherit;">刪除所有資料</div>
+        <div class="setting-desc">清除全部旅行與設定，從頭開始</div>
+      </div>
+      <div class="setting-arrow"><i class="ic" data-ic="chevron"></i></div>
     </div>
     <div class="setting-row" onclick="confirmLogout()" style="color:var(--danger);">
       <i class="ic" data-ic="logout"></i>
@@ -1627,6 +1636,8 @@ function confirmDelete(id) {
 }
 function closeDialog() {
   document.getElementById('dialog-overlay').classList.remove('open');
+  document.getElementById('dialog-confirm').disabled = false;
+  document.getElementById('dialog-input').oninput = null;
 }
 
 function showConfirm({ title, body, confirmText = '確認', danger = true, onConfirm }) {
@@ -1642,19 +1653,22 @@ function showConfirm({ title, body, confirmText = '確認', danger = true, onCon
   document.getElementById('dialog-overlay').classList.add('open');
 }
 
-function showPrompt({ title, placeholder, confirmText = '確認', onConfirm }) {
+// match：必須輸入一模一樣的句子，確認按鈕才能按
+function showPrompt({ title, body = '', placeholder, confirmText = '確認', danger = false, match, onConfirm }) {
   document.getElementById('dialog-title').textContent = title;
-  document.getElementById('dialog-body').innerHTML = '';
+  document.getElementById('dialog-body').innerHTML = body;
   const inp = document.getElementById('dialog-input');
   inp.placeholder = placeholder || '';
   inp.value = '';
   inp.style.display = 'block';
   const btn = document.getElementById('dialog-confirm');
   btn.textContent = confirmText;
-  btn.className = 'btn-primary';
+  btn.className = danger ? 'btn-confirm-danger' : 'btn-primary';
+  btn.disabled = !!match;
+  inp.oninput = match ? () => { btn.disabled = inp.value.trim() !== match; } : null;
   btn.onclick = () => {
     const val = inp.value.trim();
-    if (!val) { inp.focus(); return; }
+    if (!val || (match && val !== match)) { inp.focus(); return; }
     closeDialog();
     onConfirm(val);
   };
@@ -2075,6 +2089,25 @@ function subscribeRealtime(userId) {
       showToast('已從雲端同步最新資料');
     })
     .subscribe();
+}
+
+function confirmDeleteAll() {
+  const phrase = '我確定要刪除所有';
+  showPrompt({
+    title: '刪除所有資料？',
+    body: `所有旅行、費用、自訂幣別與分類都會刪除，雲端和其他裝置也會一併清除。<br><span class="dialog-danger">此操作無法復原，建議先匯出備份。</span><br><br>請輸入「${phrase}」`,
+    placeholder: phrase,
+    confirmText: '全部刪除',
+    danger: true,
+    match: phrase,
+    onConfirm: () => {
+      state = { ...state, trips: [], currentTripId: null, currencies: DEFAULT_CURRENCIES.map(c => ({...c})), editingExpenseId: null, expenseType: 'book', selectedCat: '', currentTab: 'book', customCats: { book: [], local: [] }, deletedCats: { book: [], local: [] } };
+      saveState();
+      renderCurrencySettings();
+      renderCurrentPage();
+      showToast('已刪除所有資料');
+    }
+  });
 }
 
 function confirmLogout() {
