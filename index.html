@@ -19,17 +19,21 @@
     --text: #2D1A14;
     --text-sub: #9A6A5A;
     --border: rgba(224,92,58,0.15);
-    --shadow: 0 2px 16px rgba(224,92,58,0.10), 0 1px 4px rgba(0,0,0,0.06);
-    --radius-card: 20px;
-    --radius-btn: 14px;
+    --shadow: 0 2px 4px rgba(224,92,58,0.05), 0 10px 26px rgba(224,92,58,0.10);
+    --hairline: 0.5px solid rgba(224,92,58,0.22);
+    --radius-card: 16px;
+    --radius-btn: 12px;
     --radius-pill: 99px;
-    --nav-h: 72px;
+    --nav-h: 61px;
+    --nav-bottom: max(24px, env(safe-area-inset-bottom));
+    --round: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'PingFang TC', sans-serif;
+    --slide: 0.42s cubic-bezier(0.34,1.25,0.5,1);
     --danger: #C0392B;
     --warning: #F59E0B;
     --success: #2EAD5C;
   }
   body {
-    font-family: 'Noto Sans TC', -apple-system, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -39,55 +43,50 @@
     overflow-x: hidden;
   }
 
+  /* 線條圖示：大小與顏色跟著文字，定義在 ICONS */
+  .ic { display: inline-flex; width: 1.2em; height: 1.2em; flex-shrink: 0; vertical-align: -0.22em; }
+  .ic svg { width: 100%; height: 100%; display: block; }
+
+  /* 滑動膠囊：導覽列與分段切換共用，位置由 placePill() 設定 */
+  .pill { position: absolute; left: 0; width: 0; pointer-events: none; z-index: 0; will-change: transform; }
+  .pill.anim { transition: transform var(--slide), width var(--slide); }
+
   /* NAV */
   .nav {
     position: fixed;
-    bottom: 12px;
+    bottom: var(--nav-bottom);
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 32px);
     max-width: 398px;
-    background: rgba(255,255,255,0.98);
-    border: 1px solid rgba(224,92,58,0.12);
-    border-radius: 22px;
+    height: var(--nav-h);
+    padding: 6px 8px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px;
-    height: auto;
-    min-height: var(--nav-h);
+    gap: 4px;
+    background: #fff;
+    border-radius: 999px;
+    box-shadow: 0 2px 4px rgba(45,26,20,0.05), 0 8px 24px rgba(45,26,20,0.12);
     z-index: 100;
-    box-shadow: 0 12px 36px rgba(45,26,20,0.12);
-    backdrop-filter: blur(14px);
-    overflow: hidden;
   }
+  .nav .pill { top: 6px; bottom: 6px; border-radius: 999px; background: var(--primary-light); }
   .nav-item {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+    padding: 7px 0 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    cursor: pointer;
-    padding: 10px 8px;
-    border-radius: 18px;
-    transition: all 0.18s ease;
-    flex: 1;
+    gap: 3px;
     color: var(--text-sub);
-    min-width: 0;
-    overflow: hidden;
+    cursor: pointer;
+    transition: color 0.3s ease;
   }
-  .nav-item:not(.active):hover { background: rgba(224,92,58,0.06); }
-  .nav-item:active { transform: translateY(1px) scale(0.985); background: rgba(224,92,58,0.08); }
-  .nav-icon { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; }
-  .nav-icon svg { width: 100%; height: 100%; fill: currentColor; }
-  .nav-label { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: inherit; transition: color 0.15s; white-space: nowrap; }
-  .nav-item.active {
-    background: var(--primary-light);
-    color: var(--primary);
-    box-shadow: 0 0 0 1px rgba(224,92,58,0.14);
-  }
-  .nav-item.active .nav-label { color: var(--primary); }
-  .nav-item.active .nav-icon { filter: none; }
+  .nav-item .ic { width: 20px; height: 20px; }
+  .nav-label { font-size: 10.5px; line-height: 13px; white-space: nowrap; }
+  .nav-item.active { color: var(--primary); }
+  .nav-item.active .nav-label { font-weight: 600; }
 
   .trip-banner-edit-btn {
     position: absolute;
@@ -111,37 +110,23 @@
   .trip-banner-total-section { }
   .trip-banner-total-label { margin-bottom: 4px; }
   .trip-banner-actions { display: flex; gap: 8px; }
-  .trip-banner-action {
-    border: none;
-    border-radius: 999px;
-    padding: 10px 16px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.18s ease, background-color 0.18s ease;
-    white-space: nowrap;
-  }
-  .trip-banner-action:hover { transform: translateY(-2px); }
+  .trip-banner-action { display: inline-flex; align-items: center; gap: 5px; border: none; border-radius: 999px; padding: 9px 15px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; transition: transform 0.18s ease; white-space: nowrap; }
+  .trip-banner-action:active { transform: scale(0.96); }
   .trip-banner-action.archive { background: rgba(255,255,255,0.9); color: var(--primary); }
 
   /* PAGES */
-  .page { display: none; padding: 0 16px; padding-bottom: calc(var(--nav-h) + 24px); padding-top: 20px; animation: fadeIn 0.2s ease; }
+  .page { display: none; padding: max(16px, calc(env(safe-area-inset-top) + 16px)) 20px calc(var(--nav-h) + var(--nav-bottom) + 24px); animation: fadeIn 0.2s ease; }
   .page.active { display: block; }
+  #page-current { padding-bottom: calc(var(--nav-h) + var(--nav-bottom) + 96px); } /* 多留 ＋ 按鈕的高度 */
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
   /* HEADER */
-  .page-header { margin-bottom: 20px; }
-  .page-title { font-size: 26px; font-weight: 700; letter-spacing: -0.8px; color: var(--text); }
-  .page-sub { font-size: 13px; color: var(--text-sub); margin-top: 2px; }
+  .page-header { margin: 6px 0 18px; text-align: center; }
+  .page-title { font-size: 14px; font-weight: 600; letter-spacing: 1px; color: var(--text); }
+  .page-sub { font-size: 12px; color: var(--text-sub); margin-top: 5px; }
 
   /* CARD */
-  .card {
-    background: var(--card);
-    border-radius: var(--radius-card);
-    padding: 16px;
-    box-shadow: var(--shadow);
-    margin-bottom: 12px;
-  }
+  .card { background: var(--card); border-radius: var(--radius-card); padding: 4px 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
 
   /* TRIP BANNER */
   .trip-banner {
@@ -161,52 +146,38 @@
     background: rgba(255,255,255,0.08);
     border-radius: 50%;
   }
-  .trip-banner-name { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .trip-banner-name { font-size: 18px; font-weight: 600; letter-spacing: -0.2px; padding-right: 40px; }
   .trip-banner-date { font-size: 12px; opacity: 0.75; margin-top: 4px; }
-  .trip-banner-total { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-top: 6px; white-space: nowrap; }
-  .trip-banner-total-label { font-size: 12px; opacity: 0.8; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 2px; }
+  .trip-banner-total { font-family: var(--round); font-variant-numeric: tabular-nums; font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -0.5px; margin-top: 4px; white-space: nowrap; }
+  .trip-banner-total-label { font-size: 11px; opacity: 0.8; font-weight: 500; }
 
   /* SECTION LABEL */
-  .section-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: var(--text-sub);
-    margin: 20px 0 10px;
-  }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; color: var(--text-sub); margin: 20px 0 10px 4px; }
 
   /* EXPENSE ITEM */
-  .expense-item {
-    display: flex;
-    align-items: center;
-    padding: 5px 0;
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    transition: transform 0.15s;
-    gap: 12px;
-  }
+  .expense-item { display: flex; align-items: center; padding: 11px 0; border-bottom: var(--hairline); cursor: pointer; transition: transform 0.15s; gap: 12px; }
   .expense-item:last-child { border-bottom: none; }
   .expense-item:active { transform: scale(0.985); }
   .expense-info { flex: 1; min-width: 0; }
   .expense-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .expense-sub { font-size: 11px; color: var(--text-sub); margin-top: 1px; }
+  .expense-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+  .expense-icon { width: 20px; height: 20px; color: var(--primary); }
   .expense-amount { text-align: right; flex-shrink: 0; }
   .expense-amount-row { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
-  .expense-cat-tag { background: var(--primary-light); color: var(--primary); border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-  .expense-amount-main { font-size: 14px; font-weight: 700; color: var(--primary); }
-  .expense-amount-twd { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+  .code-tag { background: var(--primary-light); color: var(--primary); border-radius: 6px; padding: 0 6px; font-size: 10px; line-height: 17px; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; flex-shrink: 0; }
+  .expense-amount-main { font-family: var(--round); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; color: var(--primary); }
+  .expense-amount-twd { font-size: 11px; color: var(--text-sub); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
   /* FAB */
   .fab {
     position: fixed;
-    bottom: calc(var(--nav-h) + 32px + env(safe-area-inset-bottom));
-    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(var(--nav-h) + var(--nav-bottom) + 20px);
+    right: max(22px, calc(50% - 193px)); /* 寬螢幕時留在版面內 */
     width: 56px; height: 56px;
     border-radius: 50%;
     background: var(--primary);
     color: white;
-    font-size: 28px;
+    font-size: 20px;
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 4px 20px rgba(224,92,58,0.4);
     cursor: pointer;
@@ -217,26 +188,11 @@
   }
   .fab:active { transform: scale(0.92); box-shadow: 0 2px 10px rgba(224,92,58,0.3); }
 
-  /* TABS */
-  .tabs {
-    display: flex;
-    background: var(--primary-light);
-    border-radius: var(--radius-pill);
-    padding: 3px;
-    margin-bottom: 12px;
-  }
-  .tab {
-    flex: 1;
-    text-align: center;
-    padding: 5px;
-    border-radius: var(--radius-pill);
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    color: var(--text-sub);
-    transition: all 0.2s;
-  }
-  .tab.active { background: white; color: var(--primary); box-shadow: 0 2px 8px rgba(224,92,58,0.15); }
+  /* 分段切換：白色膠囊滑到選中的項目 */
+  .tabs { position: relative; display: flex; background: var(--primary-light); border-radius: 16px; padding: 3px; margin-bottom: 12px; }
+  .tabs .pill { top: 3px; bottom: 3px; border-radius: 13px; background: white; box-shadow: 0 1px 3px rgba(224,92,58,0.10), 0 3px 10px rgba(224,92,58,0.12); }
+  .tab { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 5px; border: none; background: none; font-family: inherit; font-size: 13px; cursor: pointer; color: var(--text-sub); transition: color 0.3s ease; }
+  .tab.active { color: var(--primary); font-weight: 600; }
 
   /* MODAL OVERLAY */
   .modal-overlay {
@@ -248,39 +204,41 @@
     justify-content: center;
   }
   #modal-expense { z-index: 210; }
-  .modal-overlay.open { display: flex; }
+  .modal-overlay.open { display: flex; animation: overlayIn 0.28s ease-out; }
+  @keyframes overlayIn { from { background: rgba(0,0,0,0); } }
 
   .bottom-sheet {
     background: white;
-    border-radius: 28px 28px 0 0;
-    padding: 12px 20px 40px;
+    border-radius: 24px 24px 0 0;
+    padding: 10px 20px max(24px, env(safe-area-inset-bottom));
     width: 100%;
     max-width: 430px;
-    animation: slideUp 0.3s cubic-bezier(0.34,1.2,0.64,1);
+    animation: slideUp 0.28s cubic-bezier(0.25,0.46,0.45,0.94);
     max-height: 92vh;
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior: contain;
   }
-  @keyframes slideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
   .sheet-handle {
-    width: 36px; height: 4px;
+    width: 38px; height: 5px;
     background: #DDD;
-    border-radius: 2px;
-    margin: 0 auto 20px;
+    border-radius: 3px;
+    margin: 0 auto 14px;
   }
-  .sheet-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .sheet-title { font-size: 17px; font-weight: 600; margin-bottom: 16px; }
 
   /* FORM */
   .form-group { margin-bottom: 16px; }
-  .form-label { font-size: 12px; font-weight: 700; color: var(--text-sub); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; display: block; }
+  .form-label { font-size: 11px; font-weight: 600; color: var(--text-sub); letter-spacing: 1px; margin-bottom: 6px; display: block; }
   .form-input {
     width: 100%;
     padding: 12px 14px;
     border-radius: var(--radius-btn);
     border: 2px solid transparent;
     background: var(--bg);
-    font-size: 15px;
+    font-size: 16px;
     font-family: inherit;
     color: var(--text);
     outline: none;
@@ -300,7 +258,8 @@
     border: 2px solid var(--border);
     background: var(--bg);
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 500;
+    font-family: inherit;
     color: var(--text-sub);
     cursor: pointer;
     text-align: center;
@@ -309,6 +268,7 @@
   }
   .cat-btn.selected { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
   .cat-btn:active { transform: scale(0.96); }
+  .cat-btn .ic { width: 18px; height: 18px; }
   .cat-btn-add { border-style: dashed; opacity: 0.5; }
 
   .currency-row { display: flex; gap: 8px; }
@@ -321,8 +281,8 @@
     border-radius: var(--radius-btn);
     background: var(--primary);
     color: white;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 600;
     border: none;
     cursor: pointer;
     font-family: inherit;
@@ -337,8 +297,8 @@
     border-radius: var(--radius-btn);
     background: #FDECEA;
     color: var(--danger);
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 600;
     border: none;
     cursor: pointer;
     font-family: inherit;
@@ -351,8 +311,8 @@
     border-radius: var(--radius-btn);
     background: transparent;
     color: var(--primary);
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 600;
     border: 2px solid var(--primary);
     cursor: pointer;
     font-family: inherit;
@@ -384,28 +344,31 @@
   .chart-bar-fill { height: 100%; background: var(--primary); border-radius: 8px; transition: width 0.5s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; }
   .chart-bar-val { font-size: 11px; font-weight: 700; color: white; white-space: nowrap; }
 
+  .overview-trip { padding: 12px 0; border-bottom: var(--hairline); }
+  .overview-trip:last-child { border-bottom: none; }
+
   /* STAT CARD */
   .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-  .stat-card { background: var(--primary-light); border-radius: 16px; padding: 14px; }
-  .stat-label { font-size: 11px; font-weight: 700; color: var(--text-sub); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; }
-  .stat-value { font-size: 22px; font-weight: 800; letter-spacing: -1px; color: var(--text); }
+  .stat-card { background: var(--primary-light); border-radius: 14px; padding: 11px 14px 12px; }
+  .stat-label { font-size: 11px; font-weight: 500; color: var(--text-sub); margin-bottom: 4px; }
+  .stat-value { font-family: var(--round); font-variant-numeric: tabular-nums; font-size: 21px; font-weight: 600; letter-spacing: -0.3px; color: var(--text); }
   .stat-unit { font-size: 13px; font-weight: 500; color: var(--text-sub); }
 
   /* HISTORY CARD */
   .history-card {
     background: var(--card);
     border-radius: var(--radius-card);
-    padding: 14px;
+    padding: 14px 16px;
     box-shadow: var(--shadow);
     margin-bottom: 10px;
     cursor: pointer;
     transition: transform 0.15s;
   }
   .history-card:active { transform: scale(0.985); }
-  .history-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-  .history-card-name { font-size: 16px; font-weight: 700; }
+  .history-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .history-card-name { font-size: 15px; font-weight: 600; }
   .history-card-date { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
-  .history-card-total { font-size: 18px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+  .history-card-total { font-family: var(--round); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; color: var(--primary); letter-spacing: -0.3px; white-space: nowrap; }
   .history-card-days { font-size: 11px; color: var(--text-sub); }
 
 
@@ -414,44 +377,31 @@
   .badge-red { background: #FDECEA; color: var(--danger); }
 
   /* SETTINGS */
-  .setting-section-label { font-size: 13px; font-weight: 600; color: var(--text-sub); letter-spacing: 0.4px; text-transform: uppercase; margin: 20px 0 8px 4px; }
-  .setting-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    transition: opacity 0.15s;
-  }
-  .setting-row:last-child { border-bottom: none; }
+  .setting-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: var(--hairline); cursor: pointer; transition: opacity 0.15s; }
+  .setting-row:last-of-type { border-bottom: none; }
   .setting-row:active { opacity: 0.6; }
-  .setting-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .setting-row.static { cursor: default; opacity: 1; }
+  .setting-row > .ic { width: 20px; height: 20px; margin: 0 2px; }
+  .setting-row > .code-tag { width: 40px; padding: 0; text-align: center; line-height: 20px; }
   .setting-text { flex: 1; min-width: 0; }
-  .setting-title { font-size: 15px; font-weight: 500; color: var(--text); }
-  .setting-desc { font-size: 12px; color: var(--text-sub); margin-top: 1px; }
-  .setting-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .setting-arrow { color: #C0C0C0; font-size: 18px; font-weight: 300; line-height: 1; }
-
-  .rate-input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .rate-flag { font-size: 22px; }
-  .rate-label { font-size: 14px; font-weight: 600; flex: 1; }
-  .rate-input { width: 90px; padding: 8px 10px; border-radius: 10px; border: 2px solid transparent; background: var(--bg); font-size: 14px; font-weight: 700; text-align: right; font-family: inherit; color: var(--text); outline: none; }
-  .rate-input:focus { border-color: var(--primary); }
-  .rate-unit { font-size: 12px; color: var(--text-sub); width: 40px; }
+  .setting-title { font-size: 14px; color: var(--text); }
+  .setting-desc { font-size: 11px; color: var(--text-sub); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+  .setting-right { flex-shrink: 0; font-size: 12px; color: var(--text-sub); }
+  .setting-rate { font-family: var(--round); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; color: var(--text); }
+  .setting-arrow { display: inline-flex; color: #C0C0C0; font-size: 13px; }
 
   /* TOAST */
   .toast {
     position: fixed;
-    bottom: calc(var(--nav-h) + 16px);
+    bottom: calc(var(--nav-h) + var(--nav-bottom) + 16px);
     left: 50%;
     transform: translateX(-50%) translateY(20px);
     background: #2C1A0E;
     color: white;
     padding: 10px 20px;
     border-radius: 99px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
     opacity: 0;
     transition: all 0.3s;
     z-index: 300;
@@ -474,30 +424,42 @@
   .dialog {
     background: white;
     border-radius: 24px;
-    padding: 24px;
+    padding: 20px;
     width: 100%;
     max-width: 340px;
     animation: popIn 0.2s cubic-bezier(0.34,1.1,0.64,1);
   }
   @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .dialog-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
-  .dialog-body { font-size: 14px; color: var(--text-sub); line-height: 1.5; margin-bottom: 20px; }
-  .dialog-danger { color: var(--danger); font-weight: 700; }
+  .dialog-title { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+  .dialog-body { font-size: 13px; color: var(--text-sub); line-height: 1.5; margin-bottom: 16px; }
+  .dialog-danger { color: var(--danger); font-weight: 600; }
   .dialog-btns { display: flex; gap: 10px; }
-  .dialog-btns button { flex: 1; padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 700; border: none; cursor: pointer; font-family: inherit; }
+  .dialog-btns button { flex: 1; width: auto; margin: 0; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; font-family: inherit; }
   .btn-cancel { background: var(--bg); color: var(--text-sub); }
   .btn-confirm-danger { background: var(--danger); color: white; }
 
   /* NEW TRIP FORM */
   .no-trips { text-align: center; padding: 40px 20px; color: var(--text-sub); }
-  .no-trips-icon { font-size: 48px; margin-bottom: 12px; }
-  .no-trips-text { font-size: 15px; }
+  .no-trips-icon { font-size: 36px; margin-bottom: 12px; color: var(--primary-mid); }
+  .no-trips-text { font-size: 14px; line-height: 1.6; }
 
-  .type-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
-  .type-btn { flex: 1; padding: 10px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); font-size: 13px; font-weight: 700; color: var(--text-sub); cursor: pointer; transition: all 0.15s; font-family: inherit; }
-  .type-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+  .empty-section { text-align: center; padding: 24px; color: var(--text-sub); font-size: 13px; border: 1.5px dashed rgba(224,92,58,0.25); border-radius: 16px; background: rgba(224,92,58,0.04); margin-bottom: 8px; }
 
-  .empty-section { text-align: center; padding: 24px; color: var(--text-sub); font-size: 14px; border: 2px dashed rgba(224,92,58,0.25); border-radius: 16px; background: rgba(224,92,58,0.04); margin-bottom: 8px; }
+  /* 儲存費用後的打勾 */
+  #save-done { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; pointer-events: none; animation: sdOut 0.3s ease 1.05s both; }
+  #save-done .sd-card { width: 132px; height: 132px; border-radius: 28px; background: rgba(255,255,255,0.88); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 50px rgba(45,26,20,0.18); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; animation: sdIn 0.35s cubic-bezier(0.3,1.3,0.5,1) both; }
+  #save-done path, #save-done circle { fill: none; stroke: var(--primary); stroke-linecap: round; stroke-linejoin: round; }
+  #save-done circle { stroke-width: 3; stroke-dasharray: 176; stroke-dashoffset: 176; transform: rotate(-90deg); transform-origin: 32px 32px; animation: sdDraw 0.45s ease-out 0.1s forwards; }
+  #save-done path { stroke-width: 4; stroke-dasharray: 40; stroke-dashoffset: 40; animation: sdDraw 0.3s ease-out 0.45s forwards; }
+  #save-done .sd-txt { font-size: 13px; font-weight: 600; letter-spacing: 1px; }
+  @keyframes sdDraw { to { stroke-dashoffset: 0; } }
+  @keyframes sdIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+  @keyframes sdOut { to { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pill.anim { transition: none; }
+    .page, .bottom-sheet, .dialog, .modal-overlay.open { animation: none; }
+  }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -535,14 +497,15 @@
       <div class="page-sub">開始記錄你的旅行花費</div>
     </div>
     <div class="no-trips">
-      <div class="no-trips-icon">✈️</div>
+      <div class="no-trips-icon"><i class="ic" data-ic="plane"></i></div>
       <div class="no-trips-text">還沒有旅行<br>點下方按鈕建立第一趟旅行</div>
-      <button class="btn-primary" style="margin-top:20px;width:auto;padding:12px 28px;" onclick="openNewTrip()">＋ 新增旅行</button>
+      <button class="btn-primary" style="margin-top:20px;width:auto;padding:12px 28px;" onclick="openNewTrip()"><i class="ic" data-ic="plus"></i> 新增旅行</button>
     </div>
   </div>
   <div id="trip-state" style="display:none;">
+    <div class="page-header"><div class="page-title">秋姐憩頭</div></div>
     <div id="trip-banner" class="trip-banner">
-      <button class="trip-banner-edit-btn" onclick="openEditTrip()" title="編輯旅行">✏️</button>
+      <button class="trip-banner-edit-btn" onclick="openEditTrip()" title="編輯旅行" aria-label="編輯旅行"><i class="ic" data-ic="pencil"></i></button>
       <div class="trip-banner-name" id="banner-name">2025 東京</div>
       <div class="trip-banner-date" id="banner-date">4/10 – 4/17　8 天</div>
       <div class="trip-banner-footer">
@@ -551,13 +514,13 @@
           <div class="trip-banner-total" id="banner-total">NT$ 0</div>
         </div>
         <div class="trip-banner-actions">
-          <button class="trip-banner-action archive" onclick="archiveCurrentTrip()">💼 完成編輯</button>
+          <button class="trip-banner-action archive" onclick="archiveCurrentTrip()"><i class="ic" data-ic="check"></i>完成編輯</button>
         </div>
       </div>
     </div>
     <div class="tabs">
-      <div class="tab active" id="tab-book" onclick="switchTab('book')">📋 行前費用</div>
-      <div class="tab" id="tab-local" onclick="switchTab('local')">🗾 現地消費</div>
+      <div class="tab active" id="tab-book" onclick="switchTab('book')"><i class="ic" data-ic="list"></i>行前費用</div>
+      <div class="tab" id="tab-local" onclick="switchTab('local')"><i class="ic" data-ic="pin"></i>現地消費</div>
     </div>
     <div id="expense-list-book"></div>
     <div id="expense-list-local"></div>
@@ -571,7 +534,7 @@
     <div class="page-sub">每趟旅行的總花費一覽</div>
   </div>
   <div id="history-content">
-    <div class="no-trips"><div class="no-trips-icon">📈</div><div class="no-trips-text">完成第一趟旅行<br>才能開始比較</div></div>
+    <div class="no-trips"><div class="no-trips-icon"><i class="ic" data-ic="trend"></i></div><div class="no-trips-text">完成第一趟旅行<br>才能開始比較</div></div>
   </div>
 </div>
 
@@ -582,7 +545,7 @@
     <div class="page-sub" id="overview-sub">當前旅行分析</div>
   </div>
   <div id="overview-content">
-    <div class="no-trips"><div class="no-trips-icon">📊</div><div class="no-trips-text">還沒有旅行資料</div></div>
+    <div class="no-trips"><div class="no-trips-icon"><i class="ic" data-ic="pie"></i></div><div class="no-trips-text">還沒有旅行資料</div></div>
   </div>
 </div>
 
@@ -592,96 +555,88 @@
     <div class="page-title">設定</div>
   </div>
 
-  <div class="setting-section-label">帳號</div>
+  <div class="section-label">國家與匯率</div>
+  <div class="card" id="currency-settings-list"></div>
   <div class="card">
-    <div class="setting-row" style="cursor:default;">
-      <div class="setting-icon" style="background:#E3F2FD;">👤</div>
+    <div class="setting-row" onclick="addCurrency()">
+      <i class="ic" data-ic="plus"></i>
+      <div class="setting-text">
+        <div class="setting-title">新增國家幣別</div>
+      </div>
+      <div class="setting-arrow"><i class="ic" data-ic="chevron"></i></div>
+    </div>
+  </div>
+
+  <div class="section-label">備份與同步</div>
+  <div class="card">
+    <div class="setting-row" onclick="manualSync()">
+      <i class="ic" data-ic="cloud"></i>
+      <div class="setting-text">
+        <div class="setting-title">上傳資料到雲端</div>
+        <div class="setting-desc">首次換裝置前手動備份，之後自動同步</div>
+      </div>
+      <div class="setting-right" id="sync-spinner" style="display:none;">上傳中…</div>
+      <div class="setting-arrow" id="sync-arrow"><i class="ic" data-ic="chevron"></i></div>
+    </div>
+    <div class="setting-row" onclick="exportData()">
+      <i class="ic" data-ic="upload"></i>
+      <div class="setting-text">
+        <div class="setting-title">匯出備份</div>
+        <div class="setting-desc">下載 JSON 檔案到裝置</div>
+      </div>
+      <div class="setting-arrow"><i class="ic" data-ic="chevron"></i></div>
+    </div>
+    <div class="setting-row" onclick="document.getElementById('import-file').click()">
+      <i class="ic" data-ic="download"></i>
+      <div class="setting-text">
+        <div class="setting-title">從備份還原</div>
+        <div class="setting-desc">上傳 JSON 檔案覆蓋資料</div>
+      </div>
+      <div class="setting-arrow"><i class="ic" data-ic="chevron"></i></div>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)">
+  </div>
+
+  <div class="section-label">帳號</div>
+  <div class="card">
+    <div class="setting-row static">
+      <i class="ic" data-ic="user"></i>
       <div class="setting-text">
         <div class="setting-title">已登入</div>
         <div class="setting-desc" id="user-email-display">—</div>
       </div>
     </div>
-    <div class="setting-row" onclick="manualSync()">
-      <div class="setting-icon" style="background:#E8F5E9;">☁️</div>
+    <div class="setting-row" onclick="confirmLogout()" style="color:var(--danger);">
+      <i class="ic" data-ic="logout"></i>
       <div class="setting-text">
-        <div class="setting-title">上傳資料到雲端</div>
-        <div class="setting-desc">首次換裝置前手動備份，之後自動同步</div>
-      </div>
-      <div class="setting-right" id="sync-spinner" style="display:none;color:var(--text-sub);font-size:13px;">上傳中…</div>
-      <div class="setting-arrow" id="sync-arrow">›</div>
-    </div>
-    <div class="setting-row" onclick="confirmLogout()">
-      <div class="setting-icon" style="background:#FFEBEE;">🚪</div>
-      <div class="setting-text">
-        <div class="setting-title" style="color:var(--danger);">登出</div>
+        <div class="setting-title" style="color:inherit;">登出</div>
       </div>
     </div>
-  </div>
-
-  <div class="setting-section-label">國家與匯率</div>
-  <div class="card" id="currency-settings-list"></div>
-  <div class="card" style="margin-top:8px;">
-    <div class="setting-row" onclick="addCurrency()">
-      <div class="setting-icon" style="background:#E3F2FD;">＋</div>
-      <div class="setting-text">
-        <div class="setting-title">新增國家幣別</div>
-      </div>
-      <div class="setting-arrow">›</div>
-    </div>
-  </div>
-
-  <div class="setting-section-label">資料備份</div>
-  <div class="card">
-    <div class="setting-row" onclick="exportData()">
-      <div class="setting-icon" style="background:#E8F5E9;">📤</div>
-      <div class="setting-text">
-        <div class="setting-title">匯出備份</div>
-        <div class="setting-desc">下載 JSON 檔案到裝置</div>
-      </div>
-      <div class="setting-arrow">›</div>
-    </div>
-    <div class="setting-row" onclick="document.getElementById('import-file').click()">
-      <div class="setting-icon" style="background:#FFF3E0;">📥</div>
-      <div class="setting-text">
-        <div class="setting-title">從備份還原</div>
-        <div class="setting-desc">上傳 JSON 檔案覆蓋資料</div>
-      </div>
-      <div class="setting-arrow">›</div>
-    </div>
-    <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)">
   </div>
 </div>
 
 <!-- BOTTOM NAV -->
 <nav class="nav">
   <div class="nav-item active" onclick="switchPage('current')" id="nav-current">
-    <div class="nav-icon">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12.5l19-7.5-3.4 5.9 3.4 5.9-19-7.5zm2.4 1.7l3.2 1.1 1.5 4.5 1.6-5.2 8.6-3.4-7.5 4.7-4.2-1.4-3.2 1.7z"/></svg>
-    </div>
+    <i class="ic" data-ic="plane"></i>
     <div class="nav-label">當前旅行</div>
   </div>
   <div class="nav-item" onclick="switchPage('history')" id="nav-history">
-    <div class="nav-icon">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l4-4 3 3 5-5 4 4V7H4v10zm14-8.6l-3.4 3.4-5-5-3 3-2-2v5h14v-4.4z"/></svg>
-    </div>
+    <i class="ic" data-ic="trend"></i>
     <div class="nav-label">歷史</div>
   </div>
   <div class="nav-item" onclick="switchPage('overview')" id="nav-overview">
-    <div class="nav-icon">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h3V8H5v9zm5 0h3V4h-3v13zm5 0h3V11h-3v6z"/></svg>
-    </div>
+    <i class="ic" data-ic="pie"></i>
     <div class="nav-label">總覽</div>
   </div>
   <div class="nav-item" onclick="switchPage('settings')" id="nav-settings">
-    <div class="nav-icon">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 12.9c.04-.3.1-.6.1-.9s-.06-.6-.1-.9l2.1-1.7c.2-.16.2-.44.1-.66l-2-3.5c-.1-.23-.36-.33-.6-.27l-2.5 1c-.5-.4-1-.7-1.6-.9l-.4-2.7A.5.5 0 0 0 14 3h-4c-.24 0-.45.17-.49.41l-.4 2.7c-.6.2-1.1.5-1.6.9l-2.5-1a.5.5 0 0 0-.6.28l-2 3.5c-.1.22-.06.5.1.66l2.1 1.7c-.05.29-.1.59-.1.9s.06.6.1.9L2.1 14.6a.5.5 0 0 0-.1.66l2 3.5c.1.23.36.33.6.27l2.5-1c.5.4 1 .7 1.6.9l.4 2.7c.04.24.25.41.49.41h4c.24 0 .45-.17.49-.41l.4-2.7c.6-.2 1.1-.5 1.6-.9l2.5 1c.24.06.5-.04.6-.27l2-3.5a.5.5 0 0 0-.1-.66l-2.1-1.7zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg>
-    </div>
+    <i class="ic" data-ic="gear"></i>
     <div class="nav-label">設定</div>
   </div>
 </nav>
 
 <!-- FAB -->
-<button class="fab" id="fab" onclick="openAddExpense()" style="display:none;">＋</button>
+<button class="fab" id="fab" onclick="openAddExpense()" style="display:none;" aria-label="新增費用"><i class="ic" data-ic="plus"></i></button>
 
 <!-- MODAL: Add Expense -->
 <div class="modal-overlay" id="modal-expense" onclick="closeIfOverlay(event,'modal-expense')">
@@ -691,9 +646,9 @@
 
     <div class="form-group">
       <label class="form-label">類型</label>
-      <div class="type-toggle">
-        <button class="type-btn active" id="type-btn-book" onclick="selectType('book')">📋 行前費用</button>
-        <button class="type-btn" id="type-btn-local" onclick="selectType('local')">🗾 現地消費</button>
+      <div class="tabs" id="type-toggle" style="margin-bottom:0;">
+        <button class="tab active" id="type-btn-book" onclick="selectType('book')"><i class="ic" data-ic="list"></i>行前費用</button>
+        <button class="tab" id="type-btn-local" onclick="selectType('local')"><i class="ic" data-ic="pin"></i>現地消費</button>
       </div>
     </div>
 
@@ -756,16 +711,30 @@
     <div class="currency-row">
       <div class="form-group">
         <label class="form-label">目的地國家</label>
-        <select class="form-input" id="trip-country" onchange="onCountryChange()">
+        <select class="form-input" id="trip-country" onchange="onTripSelectChange(this)">
           <option value="">選擇國家</option>
         </select>
       </div>
       <div class="form-group">
         <label class="form-label">預設幣別</label>
-        <select class="form-input" id="trip-default-currency"></select>
+        <select class="form-input" id="trip-default-currency" onchange="onTripSelectChange(this)"></select>
       </div>
     </div>
     <button class="btn-primary" id="trip-action-button" onclick="createTrip()">建立旅行</button>
+  </div>
+</div>
+
+<!-- MODAL: Edit Rate -->
+<div class="modal-overlay" id="modal-rate" onclick="closeIfOverlay(event,'modal-rate')">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="rate-title"></div>
+    <div class="form-group">
+      <label class="form-label" id="rate-label" for="rate-input"></label>
+      <input class="form-input" id="rate-input" type="number" step="any" min="0" inputmode="decimal">
+    </div>
+    <button class="btn-primary" id="rate-save">儲存</button>
+    <button class="btn-danger" id="rate-delete">刪除幣別</button>
   </div>
 </div>
 
@@ -774,7 +743,7 @@
   <div class="dialog">
     <div class="dialog-title" id="dialog-title"></div>
     <div class="dialog-body" id="dialog-body"></div>
-    <input id="dialog-input" type="text" style="display:none;width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #E0E0E0;border-radius:10px;font-size:15px;font-family:inherit;margin-bottom:16px;outline:none;" />
+    <input id="dialog-input" type="text" class="form-input" style="display:none;margin-bottom:16px;" />
     <div class="dialog-btns">
       <button class="btn-cancel" onclick="closeDialog()">取消</button>
       <button class="btn-confirm-danger" id="dialog-confirm">確認刪除</button>
@@ -786,25 +755,74 @@
 <div class="toast" id="toast"></div>
 
 <script>
+// 線條圖示：JS 用 ic('名稱')，HTML 用 <i class="ic" data-ic="名稱">
+const ICONS = {
+  plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.500 1.500L13 8 4.800 6.200c-.5-.1-.9.1-1.100.5l-.3.5c-.2.5-.1 1 .3 1.300L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.500 5.300c.3.4.8.5 1.300.3l.5-.2c.4-.3.6-.7.500-1.200z"/>',
+  trend: '<polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/>',
+  pie: '<path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+  chevron: '<path d="M9 5l7 7-7 7"/>',
+  pencil: '<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500z"/><path d="M14.500 6l3 3"/>',
+  list: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.500h6v3H9zM9 11h6M9 15h4"/>',
+  pin: '<path d="M12 21.500s7-6.200 7-11.500a7 7 0 0 0-14 0c0 5.300 7 11.500 7 11.500z"/><circle cx="12" cy="10" r="2.500"/>',
+  bed: '<path d="M3 5v14M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.500" r="1.800"/>',
+  phone: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
+  shield: '<path d="M12 2.500l8 3v6c0 5-3.400 8.400-8 10-4.600-1.600-8-5-8-10v-6z"/><path d="M8.500 12l2.500 2.500 4.500-4.500"/>',
+  file: '<path d="M14 2.500H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-12z"/><path d="M14 2.500v5h5M9 13h6M9 17h4"/>',
+  box: '<path d="M12 2.500l8.500 4.700v9.600L12 21.500l-8.500-4.700V7.200z"/><path d="M3.500 7.200L12 12l8.500-4.800M12 12v9.500"/>',
+  wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M17 14h.01"/>',
+  tag: '<path d="M3 11V4a1 1 0 0 1 1-1h7l10 10-8 8z"/><path d="M7.500 7.500h.01"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-8 8-8s8 3.600 8 8"/>',
+  cloud: '<path d="M17.500 19a4.500 4.500 0 0 0 .5-8.970A7 7 0 1 0 5.600 16.900 4 4 0 0 0 8 19z"/><polyline points="9 13.500 11.200 15.700 15 11.900"/>',
+  upload: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+};
+function icSvg(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.tag}</svg>`;
+}
+function ic(name, cls = '') { return `<i class="ic ${cls}">${icSvg(name)}</i>`; }
+document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = icSvg(el.dataset.ic); });
+
+// 把膠囊移到 bar 裡選中的項目；bar 隱藏時量不到寬度，等顯示後再呼叫
+function placePill(bar, animate) {
+  let pill = bar.querySelector('.pill');
+  if (!pill) { pill = document.createElement('span'); pill.className = 'pill'; bar.prepend(pill); }
+  const on = bar.querySelector('.active');
+  if (!on || !on.offsetWidth) return;
+  pill.classList.toggle('anim', !!animate && !!pill.style.width);
+  pill.style.width = on.offsetWidth + 'px';
+  pill.style.transform = `translateX(${on.offsetLeft}px)`;
+}
+const navBar = document.querySelector('.nav');
+const tripTabs = document.getElementById('tab-book').parentElement;
+const typeTabs = document.getElementById('type-toggle');
+window.addEventListener('resize', () => [navBar, tripTabs, typeTabs].forEach(b => placePill(b, false)));
+placePill(navBar, false);
+
 const CATS = {
   book: [
-    { id:'flight', label:'機票', icon:'✈️' },
-    { id:'hotel', label:'住宿', icon:'🏨' },
-    { id:'esim', label:'eSIM', icon:'📱' },
-    { id:'insurance', label:'保險', icon:'🛡️' },
-    { id:'visa', label:'簽證', icon:'📑' },
-    { id:'other_book', label:'其他', icon:'📦' },
+    { id:'flight', label:'機票', icon:'plane' },
+    { id:'hotel', label:'住宿', icon:'bed' },
+    { id:'esim', label:'eSIM', icon:'phone' },
+    { id:'insurance', label:'保險', icon:'shield' },
+    { id:'visa', label:'簽證', icon:'file' },
+    { id:'other_book', label:'其他', icon:'box' },
   ],
   local: [
-    { id:'other_local', label:'其他', icon:'💰' },
+    { id:'other_local', label:'其他', icon:'wallet' },
   ]
 };
 
 const DEFAULT_CURRENCIES = [
-  { country: '台灣', code: 'TWD', flag: '🇹🇼', rate: 1 },
-  { country: '日本', code: 'JPY', flag: '🇯🇵', rate: 0.22 },
-  { country: '香港', code: 'HKD', flag: '🇭🇰', rate: 4.1 },
-  { country: '中國', code: 'CNY', flag: '🇨🇳', rate: 4.35 },
+  { country: '台灣', code: 'TWD', flag: '', rate: 1 },
+  { country: '日本', code: 'JPY', flag: '', rate: 0.22 },
+  { country: '香港', code: 'HKD', flag: '', rate: 4.1 },
+  { country: '中國', code: 'CNY', flag: '', rate: 4.35 },
 ];
 
 let state = {
@@ -850,8 +868,13 @@ function getEditingTrip() {
   return currentTrip();
 }
 
+// 用過的幣別刪除後會標記 hidden 並保留匯率；更早以前直接刪掉的，退回內建匯率
+function currencyOf(code) {
+  return (state.currencies || []).find(c => c.code === code) || DEFAULT_CURRENCIES.find(c => c.code === code);
+}
+
 function toTWD(amount, currency) {
-  const c = (state.currencies || []).find(x => x.code === currency);
+  const c = currencyOf(currency);
   return c ? amount * c.rate : amount;
 }
 
@@ -860,10 +883,10 @@ function formatTWD(n) {
 }
 
 function formatAmount(amount, currency) {
-  const c = (state.currencies || []).find(x => x.code === currency);
+  const c = currencyOf(currency);
   if (!c) return currency + ' ' + Math.round(amount).toLocaleString();
   if (c.code === 'TWD') return 'NT$ ' + Math.round(amount).toLocaleString();
-  return c.flag + ' ' + Math.round(amount).toLocaleString() + ' ' + c.code;
+  return Math.round(amount).toLocaleString() + ' ' + c.code;
 }
 
 function tripDays(trip) {
@@ -881,6 +904,8 @@ function switchPage(name) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
   document.getElementById('nav-' + name).classList.add('active');
+  placePill(navBar, true);
+  if (name === 'current') renderTabs(false);
   const fab = document.getElementById('fab');
   fab.style.display = name === 'current' && state.currentTripId ? 'flex' : 'none';
   if (name === 'overview') renderOverview();
@@ -890,9 +915,13 @@ function switchPage(name) {
 
 function switchTab(tab) {
   state.currentTab = tab;
-  document.getElementById('tab-book').className = 'tab' + (tab === 'book' ? ' active' : '');
-  document.getElementById('tab-local').className = 'tab' + (tab === 'local' ? ' active' : '');
+  renderTabs(true);
   renderExpenseList();
+}
+function renderTabs(animate) {
+  document.getElementById('tab-book').className = 'tab' + (state.currentTab === 'book' ? ' active' : '');
+  document.getElementById('tab-local').className = 'tab' + (state.currentTab === 'local' ? ' active' : '');
+  placePill(tripTabs, animate);
 }
 
 function getCatInfo(id) {
@@ -901,6 +930,26 @@ function getCatInfo(id) {
     ...(state.customCats.book || []), ...(state.customCats.local || [])
   ];
   return allCats.find(c => c.id === id) || { label:'其他' };
+}
+
+function expenseRowHTML(e) {
+  const cat = getCatInfo(e.cat);
+  const catLabel = e.catLabel || cat.label;
+  const foreign = e.currency !== 'TWD';
+  return `<div class="expense-item" onclick="editExpense('${e.id}')">
+      ${ic(cat.icon, 'expense-icon')}
+      <div class="expense-info">
+        <div class="expense-name">${e.name || catLabel}</div>
+        ${e.name ? `<div class="expense-sub">${catLabel}</div>` : ''}
+      </div>
+      <div class="expense-amount">
+        <div class="expense-amount-row">
+          ${foreign ? `<span class="code-tag">${e.currency}</span>` : ''}
+          <span class="expense-amount-main">${foreign ? Number(e.amount).toLocaleString() : formatTWD(e.amount)}</span>
+        </div>
+        ${foreign ? `<div class="expense-amount-twd">≈ ${formatTWD(toTWD(e.amount, e.currency))}</div>` : ''}
+      </div>
+    </div>`;
 }
 
 function renderCurrentPage() {
@@ -913,7 +962,8 @@ function renderCurrentPage() {
   }
   document.getElementById('no-trip-state').style.display = 'none';
   document.getElementById('trip-state').style.display = '';
-  document.getElementById('fab').style.display = 'flex';
+  // 在其他分頁重畫時（改匯率、雲端更新）不要叫出 ＋ 按鈕
+  document.getElementById('fab').style.display = document.getElementById('page-current').classList.contains('active') ? 'flex' : 'none';
 
   document.getElementById('banner-name').textContent = trip.name;
   const days = tripDays(trip);
@@ -922,6 +972,7 @@ function renderCurrentPage() {
     : '日期未設定';
   document.getElementById('banner-date').textContent = dateStr;
   document.getElementById('banner-total').textContent = formatTWD(tripTotal(trip));
+  renderTabs(false);
   renderExpenseList();
 }
 
@@ -940,28 +991,7 @@ function renderExpenseList() {
     return;
   }
 
-  let html = '<div class="card">';
-  expenses.forEach(e => {
-    const cat = getCatInfo(e.cat);
-    const catLabel = e.catLabel || cat.label;
-    const twd = toTWD(e.amount, e.currency);
-    const twdStr = e.currency !== 'TWD' ? '≈ ' + formatTWD(twd) : '';
-    html += `<div class="expense-item" onclick="editExpense('${e.id}')">
-      <div class="expense-info">
-        <div class="expense-name">${e.name || catLabel}</div>
-        <div class="expense-sub">${e.currency}</div>
-      </div>
-      <div class="expense-amount">
-        <div class="expense-amount-row">
-          <span class="expense-cat-tag">${catLabel}</span>
-          <span class="expense-amount-main">${formatAmount(e.amount, e.currency)}</span>
-        </div>
-        ${twdStr ? `<div class="expense-amount-twd">${twdStr}</div>` : ''}
-      </div>
-    </div>`;
-  });
-  html += '</div>';
-  listEl.innerHTML = html;
+  listEl.innerHTML = '<div class="card">' + expenses.map(expenseRowHTML).join('') + '</div>';
   document.getElementById('banner-total').textContent = formatTWD(tripTotal(trip));
 }
 
@@ -970,7 +1000,7 @@ function renderOverview() {
   const allTrips = state.trips;
 
   if (allTrips.length === 0) {
-    el.innerHTML = '<div class="no-trips"><div class="no-trips-icon">📊</div><div class="no-trips-text">完成第一趟旅行<br>才會出現統計資料</div></div>';
+    el.innerHTML = '<div class="no-trips"><div class="no-trips-icon">' + ic('pie') + '</div><div class="no-trips-text">完成第一趟旅行<br>才會出現統計資料</div></div>';
     document.getElementById('overview-sub').textContent = '全行程總覽';
     return;
   }
@@ -999,7 +1029,7 @@ function renderOverview() {
 
   let groupsHtml = '';
   sortedGroups.forEach(([currCode, trips]) => {
-    const currInfo = (state.currencies || []).find(c => c.code === currCode) || { flag: '🏳️', country: currCode };
+    const currInfo = currencyOf(currCode) || { country: currCode };
     const groupTotal = trips.reduce((s, t) => s + tripTotal(t), 0);
     const groupDays = trips.reduce((s, t) => s + tripDays(t), 0);
     const maxInGroup = Math.max(...trips.map(t => tripTotal(t)), 1);
@@ -1014,10 +1044,10 @@ function renderOverview() {
       const isCurrent = trip.id === state.currentTripId;
       const dateStr = trip.startDate ? trip.startDate.slice(0, 7).replace('-', '/') : '—';
       return `
-        <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+        <div class="overview-trip">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
             <div style="font-size:14px;font-weight:600;">${trip.name}${isCurrent ? ' <span style="font-size:10px;background:var(--primary);color:white;border-radius:4px;padding:1px 5px;font-weight:500;">進行中</span>' : ''}</div>
-            <div style="font-size:13px;font-weight:700;color:var(--primary);">${formatTWD(total)}</div>
+            <div style="font-family:var(--round);font-size:14px;font-weight:600;color:var(--primary);white-space:nowrap;">${formatTWD(total)}</div>
           </div>
           <div style="font-size:11px;color:var(--text-sub);margin-bottom:6px;">${dateStr} · ${days} 天 · 均 ${formatTWD(perDay)}/天</div>
           <div style="background:#ede8e4;border-radius:99px;height:5px;overflow:hidden;">
@@ -1028,18 +1058,18 @@ function renderOverview() {
 
     groupsHtml += `
       <div style="margin-bottom:4px;">
-        <div style="display:flex;align-items:center;gap:6px;padding:12px 0 6px;">
-          <span style="font-size:22px;">${currInfo.flag}</span>
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 4px 8px;">
+          <span class="code-tag" style="line-height:20px;">${currCode}</span>
           <div style="flex:1;">
-            <div style="font-size:15px;font-weight:700;">${currInfo.country}</div>
+            <div style="font-size:14px;font-weight:600;">${currInfo.country}</div>
             <div style="font-size:11px;color:var(--text-sub);">${trips.length} 次旅行 · 共 ${groupDays} 天</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:14px;font-weight:700;color:var(--primary);">${formatTWD(groupTotal)}</div>
+            <div style="font-family:var(--round);font-size:15px;font-weight:600;color:var(--primary);">${formatTWD(groupTotal)}</div>
             <div style="font-size:11px;color:var(--text-sub);">均 ${formatTWD(groupDays > 0 ? groupTotal / groupDays : 0)}/天</div>
           </div>
         </div>
-        <div class="card" style="padding:0 12px;">${tripsHtml}</div>
+        <div class="card">${tripsHtml}</div>
       </div>`;
   });
 
@@ -1047,7 +1077,7 @@ function renderOverview() {
     <div class="stat-grid">
       <div class="stat-card"><div class="stat-label">旅行次數</div><div class="stat-value">${totalTrips} 次</div></div>
       <div class="stat-card"><div class="stat-label">總天數</div><div class="stat-value">${totalDays} 天</div></div>
-      <div class="stat-card" style="grid-column:span 2;"><div class="stat-label">所有行程花費</div><div class="stat-value">${formatTWD(totalSpent)}<span style="font-size:13px;color:var(--text-sub);font-weight:400;margin-left:8px;">均 ${formatTWD(avgDaily)}/天</span></div></div>
+      <div class="stat-card" style="grid-column:span 2;"><div class="stat-label">所有行程花費</div><div class="stat-value">${formatTWD(totalSpent)}<span style="font-size:12px;color:var(--text-sub);font-weight:400;letter-spacing:0;margin-left:8px;">均 ${formatTWD(avgDaily)}/天</span></div></div>
     </div>
     <div class="section-label">按目的地比較</div>
     ${groupsHtml}
@@ -1057,7 +1087,7 @@ function renderOverview() {
 function renderHistory() {
   const el = document.getElementById('history-content');
   if (state.trips.length === 0) {
-    el.innerHTML = '<div class="no-trips"><div class="no-trips-icon">📈</div><div class="no-trips-text">完成第一趟旅行<br>才能開始比較</div></div>';
+    el.innerHTML = '<div class="no-trips"><div class="no-trips-icon">' + ic('trend') + '</div><div class="no-trips-text">完成第一趟旅行<br>才能開始比較</div></div>';
     return;
   }
 
@@ -1098,26 +1128,13 @@ function buildHistoryTripHTML(trip) {
   const bookExpenses = (trip.expenses || []).filter(e => e.type === 'book');
   const localExpenses = (trip.expenses || []).filter(e => e.type === 'local');
 
-  const expenseRow = (e) => {
-    const cat = getCatInfo(e.cat);
-    const twd = toTWD(e.amount, e.currency);
-    const twdStr = e.currency !== 'TWD' ? ' ≈ ' + formatTWD(twd) : '';
-    return `<div onclick="editExpense('${e.id}')" style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;">
-      <div><div style="font-size:14px;">${e.name || cat.label}</div><div style="font-size:12px;color:var(--text-sub);">${cat.label}　·　${e.currency}</div></div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <div style="font-weight:700;color:var(--primary);font-size:14px;">${e.amount}${twdStr}</div>
-        <span style="color:var(--text-sub);font-size:18px;line-height:1;">›</span>
-      </div>
-    </div>`;
-  };
-
   let html = `
-    <div style="padding:0 0 16px 0;">
+    <div>
       <div style="margin-bottom:12px;">
         <label class="form-label">旅行名稱</label>
         <input class="form-input" id="history-trip-edit-name" type="text" value="${trip.name}" onchange="autoSaveTripDetails('${tripId}')">
       </div>
-      <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <div style="display:flex;gap:8px;">
         <div class="form-group" style="flex:1;">
           <label class="form-label">出發日期</label>
           <input class="form-input" id="history-trip-start" type="date" value="${trip.startDate || ''}" onchange="autoSaveTripDetails('${tripId}')">
@@ -1135,18 +1152,16 @@ function buildHistoryTripHTML(trip) {
   `;
 
   if (bookExpenses.length > 0) {
-    html += '<div style="margin-bottom:16px;"><div style="font-size:12px;font-weight:700;color:var(--text-sub);text-transform:uppercase;margin-bottom:8px;">📋 行前費用</div>';
-    bookExpenses.forEach(e => { html += expenseRow(e); });
-    html += '</div>';
+    html += '<div class="section-label" style="margin-left:0;margin-bottom:2px;">行前費用</div><div>' + bookExpenses.map(expenseRowHTML).join('') + '</div>';
   }
   if (localExpenses.length > 0) {
-    html += '<div style="margin-bottom:16px;"><div style="font-size:12px;font-weight:700;color:var(--text-sub);text-transform:uppercase;margin-bottom:8px;">🗾 現地消費</div>';
-    localExpenses.forEach(e => { html += expenseRow(e); });
-    html += '</div>';
+    html += '<div class="section-label" style="margin-left:0;margin-bottom:2px;">現地消費</div><div>' + localExpenses.map(expenseRowHTML).join('') + '</div>';
   }
-
-  html += `<button class="btn-outline" onclick="openAddExpenseFromHistory()" style="margin-top:16px;">＋ 新增消費</button>`;
-  html += `<button class="btn-text-danger" onclick="deleteTripWithConfirm('${tripId}','${trip.name.replace(/'/g, "\\'")}')">🗑 刪除旅程</button>`;
+  if (tripId !== state.currentTripId) {
+    html += `<button class="btn-primary" onclick="unarchiveTrip('${tripId}')" style="margin-top:16px;">${ic('undo')} 取消封存，回到首頁</button>`;
+  }
+  html += `<button class="btn-outline" onclick="openAddExpenseFromHistory()" style="margin-top:16px;">${ic('plus')} 新增消費</button>`;
+  html += `<button class="btn-text-danger" onclick="deleteTripWithConfirm('${tripId}','${trip.name.replace(/'/g, "\\'")}')">${ic('trash')} 刪除旅程</button>`;
   return html;
 }
 
@@ -1163,7 +1178,7 @@ function selectTripFromHistory(tripId) {
   historyEditingTripId = tripId;
   document.getElementById('history-trip-title').textContent = '旅行詳情';
   document.getElementById('history-trip-content').innerHTML = buildHistoryTripHTML(trip);
-  document.getElementById('modal-history-trip').classList.add('open');
+  openModal('modal-history-trip');
 }
 
 function deleteTripWithConfirm(tripId, tripName) {
@@ -1177,7 +1192,7 @@ function deleteTripWithConfirm(tripId, tripName) {
       saveState();
       closeModal('modal-history-trip');
       renderHistory();
-      showToast('✅ 旅程已刪除');
+      showToast('旅程已刪除');
     }
   });
 }
@@ -1203,30 +1218,121 @@ function openAddExpenseFromHistory() {
 function closeIfOverlay(e, id) {
   if (e.target === document.getElementById(id)) closeModal(id);
 }
+const closeTimers = {};
+function resetSheet(m) {
+  const sh = m.querySelector('.bottom-sheet');
+  m.style.cssText = sh.style.cssText = '';
+}
+// 關閉：視窗往下滑出、背景淡掉，滑完才隱藏
 function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
+  const m = document.getElementById(id);
+  if (!m || !m.classList.contains('open') || closeTimers[id]) return;
+  // 先讓輸入框失焦，正在改的旅行名稱／日期才會存到
+  if (m.contains(document.activeElement)) document.activeElement.blur();
   if (id === 'modal-history-trip') historyEditingTripId = null;
+  const sh = m.querySelector('.bottom-sheet');
+  m.style.animation = 'none';
+  m.style.pointerEvents = 'none';
+  m.style.transition = 'background 0.24s ease-out';
+  m.style.background = 'rgba(0,0,0,0)';
+  sh.style.transition = 'translate 0.26s cubic-bezier(0.35,0.2,0.7,0.9)';
+  sh.style.translate = '0 ' + sh.offsetHeight + 'px';
+  closeTimers[id] = setTimeout(() => {
+    delete closeTimers[id];
+    m.classList.remove('open');
+    resetSheet(m);
+  }, 270);
 }
 function openModal(id) {
-  document.getElementById(id).classList.add('open');
+  const m = document.getElementById(id);
+  clearTimeout(closeTimers[id]);
+  delete closeTimers[id];
+  resetSheet(m);
+  m.classList.add('open');
+  m.querySelector('.bottom-sheet').scrollTop = 0;
 }
 
-function populateCurrencyDropdowns() {
-  const currencies = state.currencies || [];
+// 往下拉關閉：拉桿一定可拉，其他地方要先捲到最上面；拉超過 1/4 高度或快速一甩就關，否則彈回
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  const sh = m.querySelector('.bottom-sheet');
+  let mode = null, y0 = 0, dy = 0, lastY = 0, lastT = 0, vel = 0;
+  sh.addEventListener('touchstart', e => {
+    mode = null;
+    if (e.touches.length !== 1 || e.target.closest('input,select')) return;
+    y0 = lastY = e.touches[0].clientY;
+    lastT = performance.now();
+    dy = vel = 0;
+    if (e.target.closest('.sheet-handle,.sheet-title') || sh.scrollTop <= 0) mode = 'maybe';
+  }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (!mode) return;
+    const y = e.touches[0].clientY, now = performance.now();
+    if (mode === 'maybe') {
+      if (y < y0) { mode = null; return; }
+      if (y === y0) return;
+      mode = 'drag';
+      m.style.animation = 'none';
+      m.style.transition = sh.style.transition = 'none';
+    }
+    e.preventDefault();
+    dy = Math.max(0, y - y0);
+    vel = (y - lastY) / Math.max(1, now - lastT);
+    lastY = y; lastT = now;
+    sh.style.translate = `0 ${dy}px`;
+    m.style.background = `rgba(0,0,0,${0.45 * Math.max(0, 1 - dy / sh.offsetHeight)})`;
+  }, { passive: false });
+  const end = e => {
+    const dragged = mode === 'drag';
+    mode = null;
+    if (!dragged) return;
+    if (e.type === 'touchend' && (dy > sh.offsetHeight * 0.25 || vel > 0.6)) { closeModal(m.id); return; }
+    sh.style.transition = 'translate 0.25s ease-out';
+    sh.style.translate = '0 0';
+    m.style.transition = 'background 0.25s';
+    m.style.background = '';
+  };
+  sh.addEventListener('touchend', end);
+  sh.addEventListener('touchcancel', end);
+});
+
+const ADD_CURRENCY = '__add__';
+// keep：正在編輯的資料所用的幣別，就算已從清單刪除也要能選到
+function populateCurrencyDropdowns(keep) {
+  const currencies = (state.currencies || []).filter(c => !c.hidden);
+  if (keep && !currencies.some(c => c.code === keep)) currencies.push(currencyOf(keep) || { code: keep, country: keep });
   const countryOpts = '<option value="">選擇國家</option>' +
-    currencies.map(c => `<option value="${c.code}">${c.flag} ${c.country}</option>`).join('');
-  const currOpts = currencies.map(c => `<option value="${c.code}">${c.flag} ${c.code}</option>`).join('');
+    currencies.map(c => `<option value="${c.code}">${c.country}</option>`).join('');
+  const currOpts = currencies.map(c => `<option value="${c.code}">${c.code}</option>`).join('');
   const countryEl = document.getElementById('trip-country');
   const currEl = document.getElementById('trip-default-currency');
-  if (countryEl) countryEl.innerHTML = countryOpts;
-  if (currEl) currEl.innerHTML = currOpts;
+  const addOpt = `<option value="${ADD_CURRENCY}">＋ 新增其他幣別…</option>`;
+  if (countryEl) countryEl.innerHTML = countryOpts + addOpt;
+  if (currEl) currEl.innerHTML = currOpts + addOpt;
   const expCurrEl = document.getElementById('exp-currency');
   if (expCurrEl) expCurrEl.innerHTML = currOpts;
 }
 
-function onCountryChange() {
-  const code = document.getElementById('trip-country').value;
-  if (code) document.getElementById('trip-default-currency').value = code;
+// 設定旅行表單的國家與幣別，並記住目前選擇（選「新增其他幣別」後取消時要還原）
+function setTripCurrency(country, currency) {
+  const countryEl = document.getElementById('trip-country');
+  const currEl = document.getElementById('trip-default-currency');
+  countryEl.value = countryEl.dataset.prev = country;
+  currEl.value = currEl.dataset.prev = currency;
+}
+
+function onTripSelectChange(sel) {
+  const countryEl = document.getElementById('trip-country');
+  const currEl = document.getElementById('trip-default-currency');
+  if (sel.value === ADD_CURRENCY) {
+    sel.value = sel.dataset.prev;
+    addCurrency(code => {
+      populateCurrencyDropdowns();
+      setTripCurrency(code, code);
+    });
+    return;
+  }
+  // 選國家時，預設幣別跟著換
+  setTripCurrency(countryEl.value, sel === countryEl && sel.value ? sel.value : currEl.value);
 }
 
 function openNewTrip() {
@@ -1237,8 +1343,7 @@ function openNewTrip() {
   document.getElementById('trip-start').value = today;
   document.getElementById('trip-end').value = today;
   populateCurrencyDropdowns();
-  document.getElementById('trip-country').value = '';
-  document.getElementById('trip-default-currency').value = 'TWD';
+  setTripCurrency('', 'TWD');
   document.getElementById('trip-action-button').textContent = '建立旅行';
   document.getElementById('trip-action-button').onclick = createTrip;
   openModal('modal-new-trip');
@@ -1261,7 +1366,7 @@ function createTrip() {
   closeModal('modal-new-trip');
   renderCurrentPage();
   document.getElementById('fab').style.display = 'flex';
-  showToast('✅ 旅行「' + name + '」已建立');
+  showToast('旅行「' + name + '」已建立');
 }
 
 function openEditTrip() {
@@ -1271,10 +1376,9 @@ function openEditTrip() {
   document.getElementById('trip-name').value = trip.name;
   document.getElementById('trip-start').value = trip.startDate;
   document.getElementById('trip-end').value = trip.endDate;
-  populateCurrencyDropdowns();
   const defCurr = trip.defaultCurrency || 'TWD';
-  document.getElementById('trip-country').value = defCurr;
-  document.getElementById('trip-default-currency').value = defCurr;
+  populateCurrencyDropdowns(defCurr);
+  setTripCurrency(defCurr, defCurr);
   document.getElementById('modal-new-trip').querySelector('.sheet-title').textContent = '編輯旅行';
   document.getElementById('trip-action-button').textContent = '儲存修改';
   document.getElementById('trip-action-button').onclick = updateTrip;
@@ -1295,7 +1399,7 @@ function updateTrip() {
   renderCurrentPage();
   state.editingTrip = false;
   document.getElementById('trip-action-button').onclick = createTrip;
-  showToast('✅ 旅行已更新');
+  showToast('旅行已更新');
 }
 
 function openAddExpense() {
@@ -1305,23 +1409,25 @@ function openAddExpense() {
   document.getElementById('exp-amount').value = '';
   document.getElementById('btn-delete-expense').style.display = 'none';
   const trip = getEditingTrip();
-  populateCurrencyDropdowns();
+  populateCurrencyDropdowns(trip && trip.defaultCurrency);
   document.getElementById('exp-currency').value = (trip && trip.defaultCurrency) ? trip.defaultCurrency : 'TWD';
   state.expenseType = state.currentTab;
   updateTypeUI();
   renderCatGrid();
   openModal('modal-expense');
+  placePill(typeTabs, false);
 }
 
 function selectType(type) {
   state.expenseType = type;
   updateTypeUI();
+  placePill(typeTabs, true);
   renderCatGrid();
 }
 
 function updateTypeUI() {
-  document.getElementById('type-btn-book').className = 'type-btn' + (state.expenseType === 'book' ? ' active' : '');
-  document.getElementById('type-btn-local').className = 'type-btn' + (state.expenseType === 'local' ? ' active' : '');
+  document.getElementById('type-btn-book').className = 'tab' + (state.expenseType === 'book' ? ' active' : '');
+  document.getElementById('type-btn-local').className = 'tab' + (state.expenseType === 'local' ? ' active' : '');
 }
 
 function renderCatGrid() {
@@ -1333,9 +1439,9 @@ function renderCatGrid() {
   ];
   const grid = document.getElementById('cat-grid');
   let html = cats.map(c =>
-    `<button class="cat-btn${state.selectedCat === c.id ? ' selected' : ''}" data-cat-id="${c.id}" onclick="selectCat('${c.id}')">${c.label}</button>`
+    `<button class="cat-btn${state.selectedCat === c.id ? ' selected' : ''}" data-cat-id="${c.id}" onclick="selectCat('${c.id}')">${ic(c.icon)}${c.label}</button>`
   ).join('');
-  html += `<button class="cat-btn cat-btn-add" onclick="addCustomCat()">＋ 自行新增</button>`;
+  html += `<button class="cat-btn cat-btn-add" onclick="addCustomCat()">${ic('plus')}自行新增</button>`;
   grid.innerHTML = html;
   if (!cats.find(c => c.id === state.selectedCat)) state.selectedCat = '';
 
@@ -1426,7 +1532,7 @@ function saveExpense() {
   const wasEditing = state.editingExpenseId;
   saveState();
   closeModal('modal-expense');
-  showToast(wasEditing ? '✅ 已更新' : '✅ 已新增');
+  showSaveDone(wasEditing ? '已更新' : '已新增');
   state.editingExpenseId = null;
   if (historyEditingTripId) { refreshHistoryModal(); } else { renderCurrentPage(); }
 }
@@ -1441,7 +1547,7 @@ function openDetail(id) {
 
   document.getElementById('detail-content').innerHTML = `
     <div style="text-align:center;margin-bottom:20px;">
-      <div style="font-size:48px;margin-bottom:8px;">${cat.icon}</div>
+      <div style="font-size:36px;margin-bottom:8px;">${ic(cat.icon)}</div>
       <div style="font-size:20px;font-weight:700;">${e.name || cat.label}</div>
       <div style="font-size:13px;color:var(--text-sub);margin-top:4px;">${cat.label}　·　${e.type === 'book' ? '行前費用' : '現地消費'}</div>
     </div>
@@ -1455,7 +1561,7 @@ function openDetail(id) {
         <span style="font-weight:700;color:var(--primary);">${formatTWD(twd)}</span>
       </div>` : ''}
     </div>
-    <button class="btn-primary" onclick="editExpense('${e.id}')">✏️ 編輯</button>
+    <button class="btn-primary" onclick="editExpense('${e.id}')">編輯</button>
     <button class="btn-danger" onclick="confirmDelete('${e.id}')">刪除</button>
   `;
   openModal('modal-detail');
@@ -1491,12 +1597,13 @@ function editExpense(id) {
   document.getElementById('expense-sheet-title').textContent = '編輯費用';
   document.getElementById('exp-name').value = e.name || '';
   document.getElementById('exp-amount').value = e.amount;
-  populateCurrencyDropdowns();
+  populateCurrencyDropdowns(e.currency);
   document.getElementById('exp-currency').value = e.currency;
   document.getElementById('btn-delete-expense').style.display = '';
   updateTypeUI();
   renderCatGrid();
   openModal('modal-expense');
+  placePill(typeTabs, false);
 }
 
 let dialogCallback = null;
@@ -1571,7 +1678,7 @@ function archiveCurrentTrip() {
 
   showConfirm({
     title: '封存此行程？',
-    body: '封存後可至「歷史」分頁查看。',
+    body: '封存後可至「歷史」分頁查看，也可以隨時取消封存。',
     confirmText: '封存',
     danger: false,
     onConfirm: () => {
@@ -1579,8 +1686,30 @@ function archiveCurrentTrip() {
       saveState();
       renderCurrentPage();
       document.getElementById('fab').style.display = 'none';
-      showToast('✅ 行程已封存！');
+      showToast('行程已封存！');
     }
+  });
+}
+
+// 首頁一次只放一趟旅行：取消封存時，原本在首頁的那趟會移到歷史
+function unarchiveTrip(tripId) {
+  const restore = () => {
+    if (!state.trips.some(t => t.id === tripId)) return;
+    state.currentTripId = tripId;
+    saveState();
+    closeModal('modal-history-trip');
+    switchPage('current');
+    renderCurrentPage();
+    window.scrollTo(0, 0);
+    showToast('已取消封存');
+  };
+  if (!currentTrip()) { restore(); return; }
+  showConfirm({
+    title: '換成這趟旅行？',
+    body: '目前首頁的旅行會移到「歷史」，資料都會保留，之後可以再換回來。',
+    confirmText: '取消封存',
+    danger: false,
+    onConfirm: restore
   });
 }
 
@@ -1588,32 +1717,44 @@ function renderCurrencySettings() {
   const el = document.getElementById('currency-settings-list');
   if (!el) return;
   if (!state.currencies || !state.currencies.length) {
-    el.innerHTML = '<div style="padding:12px;color:var(--text-sub);font-size:14px;">尚無國家幣別</div>';
+    el.innerHTML = '<div style="padding:12px 0;color:var(--text-sub);font-size:13px;">尚無國家幣別</div>';
     return;
   }
-  el.innerHTML = state.currencies.map((c, i) => `
-    <div class="setting-row" style="align-items:center;">
-      <div class="setting-icon" style="background:#F3F4F6;font-size:20px;">${c.flag}</div>
-      <div class="setting-text" style="flex:1;">
-        <div class="setting-title">${c.country}　<span style="color:var(--text-sub);font-size:13px;">${c.code}</span></div>
-        <div style="font-size:12px;color:var(--text-sub);">
-          匯率：<input type="number" step="0.01" value="${c.rate}" onchange="updateCurrencyRate(${i}, this.value)"
-            style="width:70px;border:1px solid #e5e7eb;border-radius:6px;padding:2px 6px;font-size:12px;font-family:inherit;">
-          TWD
-        </div>
-      </div>
-      ${c.code === 'TWD' ? '' : `<button onclick="deleteCurrency(${i})" style="background:none;border:none;color:#EF4444;font-size:18px;cursor:pointer;padding:4px 8px;">✕</button>`}
-    </div>
-  `).join('<div style="height:1px;background:#f0f0f0;margin:0 12px;"></div>');
+  // 台幣是換算基準，固定為 1，不開放編輯
+  el.innerHTML = state.currencies.map((c, i) => c.hidden ? '' : `
+    <div class="setting-row${c.code === 'TWD' ? ' static' : ''}"${c.code === 'TWD' ? '' : ` onclick="openRate(${i})"`}>
+      <span class="code-tag">${c.code}</span>
+      <div class="setting-text"><div class="setting-title">${c.country}</div></div>
+      <div class="setting-rate">${c.rate}</div>
+      <div class="setting-arrow"${c.code === 'TWD' ? ' style="visibility:hidden;"' : ''}>${ic('chevron')}</div>
+    </div>`).join('');
 }
 
-function updateCurrencyRate(i, val) {
-  const r = parseFloat(val);
-  if (!isNaN(r) && r > 0) {
-    state.currencies[i].rate = r;
-    saveState();
-    showToast('✅ 匯率已更新');
-  }
+function openRate(i) {
+  const c = state.currencies[i];
+  if (!c) return;
+  const inp = document.getElementById('rate-input');
+  document.getElementById('rate-title').textContent = c.country + ' ' + c.code;
+  document.getElementById('rate-label').textContent = '1 ' + c.code + ' 等於多少台幣';
+  inp.value = c.rate;
+  // 視窗開著時雲端可能更新資料，操作前重新找一次位置
+  const find = () => state.currencies.findIndex(x => x.code === c.code && x.country === c.country);
+  document.getElementById('rate-save').onclick = () => {
+    const rate = parseFloat(inp.value), idx = find();
+    if (isNaN(rate) || rate <= 0) { showToast('請輸入正確匯率'); return; }
+    if (idx > -1) updateCurrencyRate(idx, rate);
+    closeModal('modal-rate');
+  };
+  document.getElementById('rate-delete').onclick = () => deleteCurrency(find());
+  openModal('modal-rate');
+}
+
+function updateCurrencyRate(i, rate) {
+  state.currencies[i].rate = rate;
+  saveState();
+  renderCurrencySettings();
+  renderCurrentPage();
+  showToast('匯率已更新');
 }
 
 function deleteCurrency(i) {
@@ -1621,25 +1762,27 @@ function deleteCurrency(i) {
   if (!c || c.code === 'TWD') return;
   showConfirm({
     title: `刪除「${c.country} ${c.code}」？`,
-    body: '已記錄的消費匯率不受影響。',
+    body: '會從清單移除，已記錄的消費仍照原匯率換算。',
     confirmText: '刪除',
     onConfirm: () => {
-      state.currencies.splice(i, 1);
+      const used = state.trips.some(t => t.defaultCurrency === c.code || (t.expenses || []).some(e => e.currency === c.code));
+      if (used) c.hidden = true; // 保留匯率，已記錄的消費才能繼續換算
+      else state.currencies.splice(state.currencies.indexOf(c), 1);
       saveState();
+      closeModal('modal-rate');
       renderCurrencySettings();
       showToast('已刪除 ' + c.code);
     }
   });
 }
 
-function addCurrency() {
+function addCurrency(onAdded) {
   document.getElementById('dialog-title').textContent = '新增國家幣別';
   document.getElementById('dialog-body').innerHTML = `
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:4px;">
-      <input id="cur-flag" type="text" placeholder="國旗 emoji（例：🇹🇭）" style="padding:10px 12px;border:1.5px solid #E0E0E0;border-radius:10px;font-size:15px;font-family:inherit;outline:none;" />
-      <input id="cur-country" type="text" placeholder="國家名稱（例：泰國）" style="padding:10px 12px;border:1.5px solid #E0E0E0;border-radius:10px;font-size:15px;font-family:inherit;outline:none;" />
-      <input id="cur-code" type="text" placeholder="幣別代碼（例：THB）" style="padding:10px 12px;border:1.5px solid #E0E0E0;border-radius:10px;font-size:15px;font-family:inherit;outline:none;text-transform:uppercase;" />
-      <input id="cur-rate" type="number" placeholder="1 外幣 = ? TWD（例：0.9）" min="0" step="any" style="padding:10px 12px;border:1.5px solid #E0E0E0;border-radius:10px;font-size:15px;font-family:inherit;outline:none;" />
+      <input id="cur-country" type="text" placeholder="國家名稱（例：泰國）" class="form-input" />
+      <input id="cur-code" type="text" placeholder="幣別代碼（例：THB）" class="form-input" style="text-transform:uppercase;" />
+      <input id="cur-rate" type="number" placeholder="1 外幣 = ? TWD（例：0.9）" min="0" step="any" class="form-input" />
     </div>`;
   const inp = document.getElementById('dialog-input');
   inp.style.display = 'none';
@@ -1647,20 +1790,21 @@ function addCurrency() {
   btn.textContent = '新增';
   btn.className = 'btn-primary';
   btn.onclick = () => {
-    const flag = document.getElementById('cur-flag').value.trim() || '🏳️';
     const country = document.getElementById('cur-country').value.trim();
     const code = document.getElementById('cur-code').value.trim().toUpperCase();
     const rate = parseFloat(document.getElementById('cur-rate').value);
     if (!country || !code) { showToast('請填寫國家與幣別'); return; }
     if (isNaN(rate) || rate <= 0) { showToast('請輸入正確匯率'); return; }
     closeDialog();
-    state.currencies.push({ country, code, flag, rate });
+    state.currencies = state.currencies.filter(c => !(c.hidden && c.code === code)); // 重新加回刪過的幣別
+    state.currencies.push({ country, code, flag: '', rate });
     saveState();
     renderCurrencySettings();
-    showToast('✅ 已新增 ' + code);
+    if (onAdded) onAdded(code);
+    showToast('已新增 ' + code);
   };
   document.getElementById('dialog-overlay').classList.add('open');
-  setTimeout(() => document.getElementById('cur-flag').focus(), 100);
+  setTimeout(() => document.getElementById('cur-country').focus(), 100);
 }
 
 function exportData() {
@@ -1671,7 +1815,7 @@ function exportData() {
   a.href = url;
   a.download = '旅帳本備份_' + new Date().toISOString().slice(0,10) + '.json';
   a.click();
-  showToast('📤 備份已下載');
+  showToast('備份已下載');
 }
 
 function importData(e) {
@@ -1681,6 +1825,8 @@ function importData(e) {
   reader.onload = (ev) => {
     document.getElementById('dialog-title').textContent = '確認還原備份';
     document.getElementById('dialog-body').innerHTML = `還原備份會覆蓋目前所有資料。<br><span class="dialog-danger">此操作無法復原。</span>`;
+    document.getElementById('dialog-input').style.display = 'none';
+    document.getElementById('dialog-confirm').className = 'btn-confirm-danger';
     document.getElementById('dialog-confirm').textContent = '確認還原';
     document.getElementById('dialog-confirm').onclick = () => {
       try {
@@ -1691,13 +1837,22 @@ function importData(e) {
         closeDialog();
         renderCurrentPage();
         renderCurrencySettings();
-        showToast('📥 備份已還原');
-      } catch { showToast('❌ 備份檔案格式錯誤'); }
+        showToast('備份已還原');
+      } catch { showToast('備份檔案格式錯誤'); }
     };
     document.getElementById('dialog-overlay').classList.add('open');
   };
   reader.readAsText(file);
   e.target.value = '';
+}
+
+function showSaveDone(text) {
+  document.getElementById('save-done')?.remove();
+  const el = document.createElement('div');
+  el.id = 'save-done';
+  el.innerHTML = `<div class="sd-card" role="status"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><path d="M20 33l8.500 8.500L45 24.500"/></svg><div class="sd-txt">${text}</div></div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1400);
 }
 
 function showToast(msg) {
@@ -1726,10 +1881,10 @@ function setSyncStatus(status) {
   if (status === 'pending') {
     spinner.textContent = '同步中…'; spinner.style.display = ''; arrow.style.display = 'none';
   } else if (status === 'synced') {
-    spinner.textContent = '✅ 已同步'; spinner.style.display = ''; arrow.style.display = 'none';
+    spinner.textContent = '已同步'; spinner.style.display = ''; arrow.style.display = 'none';
     setSyncStatus._t = setTimeout(() => { spinner.style.display = 'none'; arrow.style.display = ''; }, 2000);
   } else if (status === 'error') {
-    spinner.textContent = '⚠️ 同步失敗'; spinner.style.display = ''; arrow.style.display = 'none';
+    spinner.textContent = '同步失敗'; spinner.style.display = ''; arrow.style.display = 'none';
   } else {
     spinner.style.display = 'none'; arrow.style.display = '';
   }
@@ -1774,6 +1929,12 @@ async function loadFromCloud(userId) {
       // No cloud data but local data belongs to this user → push to cloud
       console.log('loadFromCloud: no cloud data, pushing local to cloud');
       await doSyncToCloud();
+    } else {
+      // 全新帳號：這台裝置若留有別人的資料，不能帶進來
+      if (localUserId && localUserId !== userId) {
+        state = { ...state, trips: [], currentTripId: null, currencies: DEFAULT_CURRENCIES.map(c => ({...c})), customCats: { book: [], local: [] }, deletedCats: { book: [], local: [] } };
+      }
+      return 'new';
     }
     // If localUserId !== userId → different user's data in local, ignore it; cloud data (if any) already applied above
     return true;
@@ -1824,7 +1985,7 @@ async function manualSync() {
   const timeout = new Promise(resolve => setTimeout(() => resolve(false), 10000));
   const ok = await Promise.race([doSyncToCloud(), timeout]);
   setSyncStatus(ok ? 'synced' : 'error');
-  showToast(ok ? '☁️ 已上傳到雲端' : '⚠️ 上傳失敗，請檢查網路');
+  showToast(ok ? '已上傳到雲端' : '上傳失敗，請檢查網路');
 }
 
 
@@ -1877,7 +2038,7 @@ async function authSubmit() {
       btn.textContent = '建立帳號';
       btn.disabled = false;
     } else {
-      suc.textContent = '✅ 驗證信已寄出，請收信並點擊連結完成註冊！';
+      suc.textContent = '驗證信已寄出，請收信並點擊連結完成註冊！';
       suc.style.display = 'block';
       btn.textContent = '建立帳號';
       btn.disabled = false;
@@ -1911,7 +2072,7 @@ function subscribeRealtime(userId) {
       const incomingTs = incomingAt ? new Date(incomingAt).getTime() : Date.now();
       localStorage.setItem('travelApp_v1', JSON.stringify({ ...state, _userId: userId, _lastUpdated: incomingTs }));
       renderCurrentPage();
-      showToast('☁️ 已從雲端同步最新資料');
+      showToast('已從雲端同步最新資料');
     })
     .subscribe();
 }
@@ -1959,7 +2120,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
     const cloudOk = await loadFromCloud(session.user.id);
     cloudLoadedThisSession = true;
     renderCurrentPage();
-    if (cloudOk && state.trips.length === 0) initDemoData();
+    if (cloudOk === 'new' && state.trips.length === 0) initDemoData(); // 只給全新帳號
     subscribeRealtime(session.user.id);
   } else if (session) {
     // TOKEN_REFRESHED during active session — skip cloud reload to avoid overwriting local edits
@@ -2002,9 +2163,10 @@ if (_sbCacheKey) {
 }
 
 function initDemoData() {
-  const demo = {
+  const demo1 = {
     id: 'demo1',
     name: '2024 東京',
+    defaultCurrency: 'JPY',
     startDate: '2024-10-05',
     endDate: '2024-10-12',
     expenses: [
@@ -2012,23 +2174,24 @@ function initDemoData() {
       { id:'e2', type:'book', cat:'hotel', name:'新宿 APA HOTEL', amount:65000, currency:'JPY' },
       { id:'e3', type:'book', cat:'esim', name:'日本 10天 eSIM', amount:350, currency:'TWD' },
       { id:'e4', type:'book', cat:'insurance', name:'旅遊平安險', amount:800, currency:'TWD' },
-      { id:'e5', type:'local', cat:'food', name:'築地市場早餐', amount:3200, currency:'JPY' },
-      { id:'e6', type:'local', cat:'transport', name:'西瓜卡儲值', amount:5000, currency:'JPY' },
-      { id:'e7', type:'local', cat:'shopping', name:'藥妝店', amount:12000, currency:'JPY' },
-      { id:'e8', type:'local', cat:'ticket', name:'teamLab', amount:3200, currency:'JPY' },
+      { id:'e5', type:'local', cat:'other_local', catLabel:'餐飲', name:'築地市場早餐', amount:3200, currency:'JPY' },
+      { id:'e6', type:'local', cat:'other_local', catLabel:'交通', name:'西瓜卡儲值', amount:5000, currency:'JPY' },
+      { id:'e7', type:'local', cat:'other_local', catLabel:'購物', name:'藥妝店', amount:12000, currency:'JPY' },
+      { id:'e8', type:'local', cat:'other_local', catLabel:'門票', name:'teamLab', amount:3200, currency:'JPY' },
     ]
   };
   const demo2 = {
     id: 'demo2',
     name: '2025 京都',
+    defaultCurrency: 'JPY',
     startDate: '2025-03-20',
     endDate: '2025-03-25',
     expenses: [
       { id:'f1', type:'book', cat:'flight', name:'星宇 TPE→KIX', amount:15800, currency:'TWD' },
       { id:'f2', type:'book', cat:'hotel', name:'京都老街旅館', amount:48000, currency:'JPY' },
-      { id:'f3', type:'local', cat:'food', name:'懷石料理', amount:8800, currency:'JPY' },
-      { id:'f4', type:'local', cat:'transport', name:'JR Pass', amount:5600, currency:'TWD' },
-      { id:'f5', type:'local', cat:'shopping', name:'清水坂購物', amount:9500, currency:'JPY' },
+      { id:'f3', type:'local', cat:'other_local', catLabel:'餐飲', name:'懷石料理', amount:8800, currency:'JPY' },
+      { id:'f4', type:'local', cat:'other_local', catLabel:'交通', name:'JR Pass', amount:5600, currency:'TWD' },
+      { id:'f5', type:'local', cat:'other_local', catLabel:'購物', name:'清水坂購物', amount:9500, currency:'JPY' },
     ]
   };
   state.trips = [demo2, demo1];
